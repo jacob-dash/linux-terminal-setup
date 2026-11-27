@@ -1,0 +1,5 @@
+# Local snapshots and backups contain machine-specific configuration.
+/backups/
+/terminal-settings.json
+/ubuntu-bashrc
+/Apply-Setup.ps1

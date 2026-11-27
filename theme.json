@@ -1,0 +1,61 @@
+{
+    "theme":  "Kali Charcoal",
+    "themes":  [
+                   {
+                       "name":  "Kali Charcoal",
+                       "tab":  {
+                                   "background":  "#232A34",
+                                   "unfocusedBackground":  "#1D232C",
+                                   "showCloseButton":  "hover"
+                               },
+                       "tabRow":  {
+                                      "background":  "#232A34",
+                                      "unfocusedBackground":  "#232A34"
+                                  },
+                       "window":  {
+                                      "applicationTheme":  "dark",
+                                      "useMica":  false,
+                                      "frame":  "#232A34",
+                                      "unfocusedFrame":  "#232A34"
+                                  }
+                   }
+               ],
+    "schemes":  [
+                    {
+                        "name":  "Kali Charcoal",
+                        "background":  "#232A34",
+                        "foreground":  "#D8DEE9",
+                        "cursorColor":  "#E5E9F0",
+                        "selectionBackground":  "#434C5E",
+                        "black":  "#1D202F",
+                        "red":  "#F07178",
+                        "green":  "#A3BE8C",
+                        "yellow":  "#EBCB8B",
+                        "blue":  "#5E9EEA",
+                        "purple":  "#B48EAD",
+                        "cyan":  "#66C7D1",
+                        "white":  "#D8DEE9",
+                        "brightBlack":  "#667180",
+                        "brightRed":  "#FF8B92",
+                        "brightGreen":  "#B8D6A0",
+                        "brightYellow":  "#F5DAA5",
+                        "brightBlue":  "#81B6F5",
+                        "brightPurple":  "#CCACCA",
+                        "brightCyan":  "#8EDFE6",
+                        "brightWhite":  "#ECEFF4"
+                    }
+                ],
+    "defaults":  {
+                     "font":  {
+                                  "face":  "Cascadia Mono",
+                                  "size":  12
+                              },
+                     "colorScheme":  "Kali Charcoal",
+                     "opacity":  85,
+                     "cursorShape":  "filledBox",
+                     "useAcrylic":  false,
+                     "padding":  "14, 12, 14, 12"
+                 },
+    "showTabsInTitlebar":  true,
+    "tabWidthMode":  "titleLength"
+}
