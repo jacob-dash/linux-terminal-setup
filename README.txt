@@ -12,7 +12,7 @@ From PowerShell in this folder:
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Theme.ps1
 For another Bash-based WSL distribution, add: -Distro Debian
 The installer merges the theme into existing settings, preserves unrelated
-profiles/keybindings, makes the chosen Linux profile the default, and updates
+profiles/keybindings, makes Command Prompt the default (use -DefaultToLinux for Linux), and updates
 only the marked prompt block in .bashrc. Re-running replaces that block.
 Appearance defaults apply to all profiles unless individually overridden.
 
@@ -55,3 +55,14 @@ BASIC LINUX COMMANDS
   explorer.exe .           Open current folder in Windows Explorer
   sudo apt update          Refresh package lists
   exit                     Close the Linux shell
+METASPLOIT FROM CMD
+Command Prompt is the default shell; all charcoal styling stays enabled.
+Metasploit runs in Ubuntu WSL and is launched from CMD with:
+  msfconsole
+Exit Metasploit with: exit
+The launcher is installed in %USERPROFILE%\.local\bin, which must be on PATH.
+On another PC, install Metasploit in Ubuntu first using Rapid7's installer:
+  https://docs.metasploit.com/docs/using-metasploit/getting-started/nightly-installers.html
+Then copy msfconsole.cmd from this folder to a directory on your Windows PATH.
+It targets Ubuntu and /opt/metasploit-framework/bin/msfconsole.
+The theme installer does not install Metasploit. It remains an optional tool.

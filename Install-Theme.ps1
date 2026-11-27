@@ -1,4 +1,4 @@
-param([string]$Distro = 'Ubuntu')
+param([string]$Distro = 'Ubuntu', [switch]$DefaultToLinux)
 $ErrorActionPreference = 'Stop'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $settings = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
@@ -29,7 +29,11 @@ if (!$profile) {
     $config.profiles.list = @($config.profiles.list) + @($profile)
 }
 $profile | Add-Member -NotePropertyName startingDirectory -NotePropertyValue (Split-Path $bashPath) -Force
-$config.defaultProfile = $profile.guid
+if ($DefaultToLinux) {
+    $config.defaultProfile = $profile.guid
+} else {
+    $config.defaultProfile = '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'
+}
 $bash = [IO.File]::ReadAllText($bashPath)
 $bash = [regex]::Replace($bash, '(?s)\r?\n?# BEGIN clean-linux-terminal.*?# END clean-linux-terminal\r?\n?', '')
 $prompt = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'prompt.bash'))
