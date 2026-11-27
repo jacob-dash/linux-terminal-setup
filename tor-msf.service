@@ -1,0 +1,9 @@
+[Unit]
+Description=Tor transport for Metasploit
+Requires=msf-tor-guard.service
+After=network.target msf-tor-guard.service
+[Service]
+Type=simple
+ExecStart=/usr/bin/tor -f /etc/tor/tor-msf.conf
+Restart=on-failure
+RestartSec=5

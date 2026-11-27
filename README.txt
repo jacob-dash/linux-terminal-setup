@@ -63,6 +63,10 @@ Exit Metasploit with: exit
 The launcher is installed in %USERPROFILE%\.local\bin, which must be on PATH.
 On another PC, install Metasploit in Ubuntu first using Rapid7's installer:
   https://docs.metasploit.com/docs/using-metasploit/getting-started/nightly-installers.html
-Then copy msfconsole.cmd from this folder to a directory on your Windows PATH.
-It targets Ubuntu and /opt/metasploit-framework/bin/msfconsole.
+Install the Tor isolation first (see METASPLOIT-TOR.txt), then copy msfconsole.cmd to a Windows PATH directory.
+It targets Ubuntu and the restricted /usr/local/sbin/msf-tor-run helper.
 The theme installer does not install Metasploit. It remains an optional tool.
+
+TOR ROUTING UPDATE
+See METASPLOIT-TOR.txt for installation, scope, compatibility, and verification.
+The launcher now uses an isolated account with Tor-only outbound routing.

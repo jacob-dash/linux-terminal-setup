@@ -1,2 +1,2 @@
 @echo off
-wsl.exe -d Ubuntu -- /opt/metasploit-framework/bin/msfconsole %*
+wsl.exe -d Ubuntu -u root -- /usr/local/sbin/msf-tor-run %*

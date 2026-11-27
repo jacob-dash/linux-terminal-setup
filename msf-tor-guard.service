@@ -1,0 +1,6 @@
+[Unit]
+Description=Outbound firewall for the dedicated Metasploit Tor user
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/msf-tor-firewall
+RemainAfterExit=yes

@@ -1,0 +1,82 @@
+METASPLOIT TOR ROUTING
+=====================
+Use msfconsole from CMD. The installed launcher starts Ubuntu's root-owned
+msf-tor-run helper, which applies firewall rules and starts a dedicated Tor
+service, then launches Metasploit as the unprivileged msf-tor account.
+CMD itself and unrelated Windows/WSL programs keep normal networking.
+Close older Metasploit sessions; sessions launched with the old launcher are
+not covered. Starting Metasploit directly as another user is also not covered.
+
+WHAT IS ENFORCED
+- IPv4 TCP sockets for msf-tor are redirected to Tor's transparent proxy.
+- UDP port 53 queries are redirected to Tor's DNS listener.
+- Other outbound packets for that Linux account are rejected, including IPv6.
+- Metasploit and child processes have no capabilities or privilege escalation.
+- The sandbox denies access to Windows mounts and WSL interop sockets.
+- Firewall setup must succeed before the console can start. If Tor exits,
+  redirected connections have no listener rather than a direct fallback.
+- Rules use a separate nftables table; unrelated firewall tables are preserved.
+- Each launch reapplies rules, including after restarting WSL.
+This is routing for the dedicated process account, not a whole-machine VPN or
+an absolute anonymity guarantee. A root/admin user can change these controls.
+
+COMPATIBILITY AND LIMITS
+TCP client connections (for example HTTP/HTTPS): supported in principle.
+Module-specific behavior, Tor exit policy, and destination blocking can still
+prevent a connection. Avoid additional module proxy settings.
+DNS: Tor supports common A/AAAA/PTR lookups, not arbitrary DNS record types or
+full DNS protocol behavior. The IPv4-only sandbox cannot use AAAA destinations.
+TCP connect scans: technically supported, but slow and limited by exit policy.
+UDP scans, SNMP, UDP service probes: blocked; Tor does not transport UDP.
+ICMP/ping, raw SYN scans, ARP and layer-2 discovery: unavailable; Tor cannot
+carry these protocols. Use TCP-based checks where they fit the test purpose.
+Broadcast/multicast and LAN discovery: unavailable through Tor.
+Direct reverse callbacks, reverse shells, and inbound listeners: not provided
+by this outbound routing setup. No callback or hidden service is configured.
+Local database over TCP: redirected and cannot reach local PostgreSQL directly.
+Windows helpers and Windows file access from inside Metasploit: disabled by
+sandboxing. Copy needed benign local input into /home/msf-tor beforehand.
+Existing Metasploit history/database: not migrated; this account has fresh state.
+It is not possible to make all these protocols compatible with Tor. Silently
+allowing direct traffic would defeat the requested routing restriction.
+
+VERIFICATION ON THE ORIGINAL PC
+- Dedicated account HTTPS request to Tor Project API reported IsTor=true.
+- Firewall table verified: TCP/DNS redirection and remaining egress rejection.
+- CMD launcher --version succeeded with Metasploit 6.5.14-dev.
+- Full console startup/exit succeeded, and redirected DNS lookup succeeded.
+- msfconsole --check-tor reported IsTor=true from inside the actual sandbox.
+- Automated approval review blocked the planned Tor-outage test with the sole
+  reason 'blocked by policy'. That test was not retried and is not verified.
+
+INSTALL ON ANOTHER UBUNTU WSL PC
+Install Metasploit from Rapid7 first. In CMD, from this repository directory:
+  wsl -d Ubuntu -u root -- bash /mnt/c/PATH/TO/REPO/Install-Metasploit-Tor.sh
+Replace the path with this repository's WSL /mnt/c/... path.
+The installer requires systemd-enabled Ubuntu WSL and installs Tor/nftables.
+Copy msfconsole.cmd into a Windows PATH directory such as
+%USERPROFILE%\.local\bin. The launcher is specifically configured for Ubuntu.
+Runtime Tor keys and state stay in /var/lib/tor-msf, not in Git.
+Metasploit runtime state stays in /home/msf-tor, not in Git.
+
+STATUS / DIAGNOSTICS (FROM CMD)
+  msfconsole --check-tor
+  wsl -d Ubuntu -u root -- systemctl status tor-msf.service
+  wsl -d Ubuntu -u root -- journalctl -u tor-msf.service -n 30 --no-pager
+  wsl -d Ubuntu -u root -- nft list table inet msf_tor
+Wait for Bootstrapped 100% on first start. Tor circuits may take some time.
+
+REMOVAL
+Close all Metasploit sessions first. Remove the Windows msfconsole.cmd launcher.
+Stop tor-msf.service and msf-tor-guard.service, then delete only the nftables
+table 'inet msf_tor'. Do not flush the global firewall. Remove the two unit
+files, /usr/local/sbin/msf-tor-run, /usr/local/sbin/msf-tor-firewall, and
+/etc/tor/tor-msf.conf and /etc/msf-tor-resolv.conf, then run systemctl daemon-reload. Keep account/data until
+you decide whether to preserve local history. Never remove the firewall while
+processes still run under msf-tor, because doing so would restore direct egress.
+DNS SANDBOX DETAIL
+A private read-only /mnt tree hides Windows drives while retaining a bound
+resolver file at /mnt/wsl/resolv.conf, where WSL's /etc/resolv.conf points.
+Its nameserver address is intercepted by the firewall and sent to Tor DNS;
+it is not contacted directly by the dedicated account. Local IPC endpoints
+for common DNS/system management services are hidden from the sandbox.
