@@ -38,6 +38,9 @@ if ($Restore) {
     # Clean tab: always titled with the distro name.
     $linux | Add-Member -NotePropertyName tabTitle -NotePropertyValue $Distro -Force
     $linux | Add-Member -NotePropertyName suppressApplicationTitle -NotePropertyValue $true -Force
+    # Plain classic Linux console look: solid black, light grey text, no transparency.
+    $plain = @{ colorScheme = 'Campbell'; background = '#000000'; foreground = '#CCCCCC'; opacity = 100; useAcrylic = $false; cursorShape = 'filledBox' }
+    foreach ($k in $plain.Keys) { $linux | Add-Member -NotePropertyName $k -NotePropertyValue $plain[$k] -Force }
     $linux.PSObject.Properties.Remove('startingDirectory')
     # Stop Terminal from re-adding profiles for newly installed shells.
     $config | Add-Member -NotePropertyName disabledProfileSources -NotePropertyValue @('Windows.Terminal.Azure', 'Windows.Terminal.VisualStudio') -Force

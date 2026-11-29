@@ -43,8 +43,8 @@ _kpath() {
   fi
   print -rn -- ${p//\%/%%}
 }
-# Standard one-line prompt:  jvand@DESKTOP:~$   (root: red, with #)
-PROMPT='%B%(#.%F{red}.%F{green})%n@%m%f%b:%B%F{blue}$(_kpath)%f%b%(#.#.$) '
+# Classic CentOS/RHEL prompt:  [jvand@DESKTOP Desktop]$   (root gets #)
+PROMPT='[%n@%m ${${${PWD/#$HOME/~}:t}:-/}]%(#.#.$) '
 RPROMPT=''
 
 # ---- Plugins (from apt/dnf) ----------------------------------------------
