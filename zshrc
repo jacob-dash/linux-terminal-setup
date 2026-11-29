@@ -1,4 +1,4 @@
-# ~/.zshrc - Kali-style zsh for Ubuntu on WSL (managed by Linux-Terminal-Setup)
+# ~/.zshrc - zsh for Ubuntu on WSL (managed by Linux-Terminal-Setup)
 
 setopt autocd interactivecomments magicequalsubst nonomatch notify numericglobsort promptsubst
 WORDCHARS=${WORDCHARS//\/}
@@ -30,8 +30,8 @@ bindkey '^H' backward-kill-word       # Ctrl+Backspace
 bindkey '^[[A' history-beginning-search-backward   # Up: match typed prefix
 bindkey '^[[B' history-beginning-search-forward    # Down
 
-# ---- Kali two-line prompt --------------------------------------------------
-# Green for a normal user, red/blue when root.
+# ---- Prompt ----------------------------------------------------------------
+# Green for a normal user, red when root.
 # Windows drives show as Windows paths (C:\Users\...), Linux paths as usual.
 _kpath() {
   local p=$PWD
@@ -39,17 +39,13 @@ _kpath() {
     local rest=${p[7,-1]}
     p="${p[6]:u}:${${rest:-/}//\//\\}"
   else
-    p=${(%):-%(6~.%-1~/…/%4~.%5~)}
+    p=${(%):-%~}
   fi
   print -rn -- ${p//\%/%%}
 }
-prompt_symbol=㉿
-PROMPT=$'%F{%(#.blue.green)}┌──${VIRTUAL_ENV:+($(basename $VIRTUAL_ENV))─}(%B%F{%(#.red.blue)}%n${prompt_symbol}%m%b%F{%(#.blue.green)})-[%B%F{reset}$(_kpath)%b%F{%(#.blue.green)}]\n└─%B%(#.%F{red}#.%F{blue}$)%b%F{reset} '
-# Right side: exit code of the last failed command, plus background job count.
-RPROMPT=$'%(?.. %? %F{red}%B⨯%b%F{reset})%(1j. %j %F{yellow}%B⚙%b%F{reset}.)'
-
-# Blank line between commands (not before the very first prompt)
-precmd() { if [[ -z $_first_prompt ]]; then _first_prompt=1; else print ""; fi }
+# Standard one-line prompt:  jvand@DESKTOP:~$   (root: red, with #)
+PROMPT='%B%(#.%F{red}.%F{green})%n@%m%f%b:%B%F{blue}$(_kpath)%f%b%(#.#.$) '
+RPROMPT=''
 
 # ---- Plugins (from apt/dnf) ----------------------------------------------
 [[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && {

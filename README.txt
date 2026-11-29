@@ -92,7 +92,7 @@ and the VS developer profiles (hidden, not deleted). Terminal is also the
 default console, so anything that opens cmd/PowerShell uses this same window.
   Apply:   powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-LinuxOnly.ps1
   Undo:    powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-LinuxOnly.ps1 -Restore
-Shell: zsh with the Kali two-line prompt (zshrc -> ~/.zshrc), installed via:
+Shell: zsh with the standard one-line prompt (user@host:path$) (zshrc -> ~/.zshrc), installed via:
   sudo apt install zsh zsh-autosuggestions zsh-syntax-highlighting fzf bat eza \
        zoxide ripgrep fd-find btop tldr neofetch command-not-found
   chsh -s /usr/bin/zsh
