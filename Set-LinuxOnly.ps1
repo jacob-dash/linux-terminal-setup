@@ -22,8 +22,12 @@ if ($Restore) {
     $config.defaultProfile = '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'
 } else {
     $config.defaultProfile = $linux.guid
-    # Open in the Linux home directory, not a Windows folder.
-    $linux | Add-Member -NotePropertyName commandline -NotePropertyValue ("wsl.exe -d $Distro --cd ~") -Force
+    # Start on the current user's Windows Desktop (follows OneDrive redirection).
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    $linux | Add-Member -NotePropertyName commandline -NotePropertyValue ("wsl.exe -d $Distro --cd `"$desktop`"") -Force
+    # Clean tab: always titled with the distro name.
+    $linux | Add-Member -NotePropertyName tabTitle -NotePropertyValue $Distro -Force
+    $linux | Add-Member -NotePropertyName suppressApplicationTitle -NotePropertyValue $true -Force
     $linux.PSObject.Properties.Remove('startingDirectory')
     # Stop Terminal from re-adding profiles for newly installed shells.
     $config | Add-Member -NotePropertyName disabledProfileSources -NotePropertyValue @('Windows.Terminal.Azure', 'Windows.Terminal.VisualStudio') -Force

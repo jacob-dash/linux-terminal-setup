@@ -31,9 +31,20 @@ bindkey '^[[A' history-beginning-search-backward   # Up: match typed prefix
 bindkey '^[[B' history-beginning-search-forward    # Down
 
 # ---- Kali two-line prompt --------------------------------------------------
-# Green for a normal user, red/blue when root. Long paths are shortened.
+# Green for a normal user, red/blue when root.
+# Windows drives show as Windows paths (C:\Users\...), Linux paths as usual.
+_kpath() {
+  local p=$PWD
+  if [[ $p == /mnt/[a-z] || $p == /mnt/[a-z]/* ]]; then
+    local rest=${p[7,-1]}
+    p="${p[6]:u}:${${rest:-/}//\//\\}"
+  else
+    p=${(%):-%(6~.%-1~/…/%4~.%5~)}
+  fi
+  print -rn -- ${p//\%/%%}
+}
 prompt_symbol=㉿
-PROMPT=$'%F{%(#.blue.green)}┌──${VIRTUAL_ENV:+($(basename $VIRTUAL_ENV))─}(%B%F{%(#.red.blue)}%n${prompt_symbol}%m%b%F{%(#.blue.green)})-[%B%F{reset}%(6~.%-1~/…/%4~.%5~)%b%F{%(#.blue.green)}]\n└─%B%(#.%F{red}#.%F{blue}$)%b%F{reset} '
+PROMPT=$'%F{%(#.blue.green)}┌──${VIRTUAL_ENV:+($(basename $VIRTUAL_ENV))─}(%B%F{%(#.red.blue)}%n${prompt_symbol}%m%b%F{%(#.blue.green)})-[%B%F{reset}$(_kpath)%b%F{%(#.blue.green)}]\n└─%B%(#.%F{red}#.%F{blue}$)%b%F{reset} '
 # Right side: exit code of the last failed command, plus background job count.
 RPROMPT=$'%(?.. %? %F{red}%B⨯%b%F{reset})%(1j. %j %F{yellow}%B⚙%b%F{reset}.)'
 
@@ -77,6 +88,13 @@ alias c='clear'
 alias open='explorer.exe'                 # open .  -> current folder in Explorer
 alias clip='clip.exe'                     # echo hi | clip
 alias win='cd /mnt/c/Users/$USER'         # jump to Windows home
+alias desk='cd "$(wslpath "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath(\"Desktop\")" | tr -d "\r")")"'
+# cd/ls/etc. accept Windows paths: cd C:/Users/jvand  or  cd 'C:\Program Files'
+cd() {
+  if [[ $# -eq 1 && $1 == [A-Za-z]:* ]]; then builtin cd "$(wslpath -u "$1")"
+  else builtin cd "$@"; fi
+}
+wp() { wslpath -w "${1:-.}"; }             # print a path as a Windows path
 alias cmd='cmd.exe /c'                    # run a one-off Windows command
 alias pwsh='powershell.exe -NoProfile -Command'
 # Metasploit through the Tor-isolated sandbox (same as msfconsole from CMD)

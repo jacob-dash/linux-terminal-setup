@@ -11,5 +11,8 @@ if not "!t!"=="!l!" exit /b 0
 if defined CMD_NO_LINUX exit /b 0
 if defined CMD_LINUX_DRYRUN (echo WOULD-SWITCH-TO-LINUX& exit /b 0)
 endlocal
-wsl.exe -d Ubuntu --cd ~
+rem Open a real Linux Terminal window (default profile) and close this CMD one,
+rem so there is no "Command Prompt" title or Microsoft banner.
+cls
+start "" wt.exe
 exit
