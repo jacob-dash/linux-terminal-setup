@@ -1,4 +1,4 @@
-# ~/.zshrc - zsh for Ubuntu on WSL (managed by Linux-Terminal-Setup)
+# ~/.zshrc - zsh for WSL (Ubuntu or AlmaLinux), from linux-terminal-setup
 
 setopt autocd interactivecomments magicequalsubst nonomatch notify numericglobsort promptsubst
 WORDCHARS=${WORDCHARS//\/}
@@ -43,7 +43,7 @@ _kpath() {
   fi
   print -rn -- ${p//\%/%%}
 }
-# Classic CentOS/RHEL prompt:  [jvand@DESKTOP Desktop]$   (root gets #)
+# Classic CentOS/RHEL prompt:  [user@host Desktop]$   (root gets #)
 PROMPT='[%n@%m ${${${PWD/#$HOME/~}:t}:-/}]%(#.#.$) '
 RPROMPT=''
 
@@ -90,7 +90,7 @@ alias open='explorer.exe'                 # open .  -> current folder in Explore
 alias clip='clip.exe'                     # echo hi | clip
 alias win='cd /mnt/c/Users/$USER'         # jump to Windows home
 alias desk='cd "$(wslpath "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath(\"Desktop\")" | tr -d "\r")")"'
-# cd/ls/etc. accept Windows paths: cd C:/Users/jvand  or  cd 'C:\Program Files'
+# cd/ls/etc. accept Windows paths: cd C:/Users/you  or  cd 'C:\Program Files'
 cd() {
   if [[ $# -eq 1 && $1 == [A-Za-z]:* ]]; then builtin cd "$(wslpath -u "$1")"
   else builtin cd "$@"; fi

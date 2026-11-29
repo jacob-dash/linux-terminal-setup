@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # Provision AlmaLinux 10 (WSL) to match the Kali-style Ubuntu setup.
 # Install:  wsl --install AlmaLinux-10 --name AlmaLinux --no-launch
-# Then:     wsl -d AlmaLinux -u root -- bash /mnt/c/Users/<you>/Linux-Terminal-Setup/Setup-AlmaLinux.sh <user>
+# Then (from this folder):  wsl -d AlmaLinux -u root -- bash ./Setup-AlmaLinux.sh <linux-username>
 set -euo pipefail
-user=${1:-jvand}
+user=${1:?usage: Setup-AlmaLinux.sh <linux-username>}
 here=$(dirname "$(readlink -f "$0")")
 
 dnf -y -q install dnf-plugins-core epel-release
