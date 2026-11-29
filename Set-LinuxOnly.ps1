@@ -36,4 +36,24 @@ New-Item -Path $key -Force | Out-Null
 Set-ItemProperty -Path $key -Name DelegationConsole  -Value '{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}'
 Set-ItemProperty -Path $key -Name DelegationTerminal -Value '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}'
 
+# Win+R names "kali"/"linux" -> Terminal (default profile = Ubuntu), and the
+# CMD AutoRun hook that sends a bare interactive "cmd" into Ubuntu.
+$wt = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
+$hookDir = Join-Path $env:USERPROFILE '.local\bin'
+$hook = Join-Path $hookDir 'cmd-to-linux.cmd'
+$cp = 'HKCU:\Software\Microsoft\Command Processor'
+New-Item -Path $cp -Force | Out-Null
+foreach ($n in 'kali.exe', 'linux.exe') {
+    $k = "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\$n"
+    if ($Restore) { Remove-Item $k -Force -ErrorAction SilentlyContinue }
+    else { New-Item $k -Force | Out-Null; Set-ItemProperty $k '(default)' $wt }
+}
+if ($Restore) {
+    Remove-ItemProperty -Path $cp -Name AutoRun -ErrorAction SilentlyContinue
+} else {
+    New-Item -ItemType Directory -Path $hookDir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'cmd-to-linux.cmd') -Destination $hook -Force
+    Set-ItemProperty -Path $cp -Name AutoRun -Value ('"' + $hook + '"')
+}
+
 Write-Output "Done. Open a new Terminal window. Backup: $backup"

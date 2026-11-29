@@ -109,3 +109,10 @@ Back to bash: chsh -s /bin/bash   (the bash prompt block is still in ~/.bashrc)
   top (btop), tldr <cmd>, neofetch
   open .  clip  win  cmd <x>     Explorer, clipboard, Windows home, run CMD
   msfconsole                     Same Tor-isolated sandbox as from CMD
+
+CMD -> LINUX
+Win+R "cmd", "kali" or "linux" opens Ubuntu. A CMD AutoRun hook
+(cmd-to-linux.cmd, copied to %USERPROFILE%\.local\bin) only switches a bare
+interactive cmd; cmd /c, cmd /k and batch files run real CMD unchanged.
+Real Command Prompt when needed: cmd /d   (or set CMD_NO_LINUX=1)
+Set-LinuxOnly.ps1 -Restore removes the hook and the kali/linux names.
