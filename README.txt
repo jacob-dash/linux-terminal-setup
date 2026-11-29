@@ -138,3 +138,14 @@ ls shows names without quotes (QUOTING_STYLE=literal in /etc/profile.d).
 Extras live in ~/.bashrc.d/terminal.sh (bashrc.d-terminal.sh here): fzf
 Ctrl+R/Ctrl+T, z, Windows-path cd, wp, desk, open, clip, msfconsole.
 zsh is still installed if you want it back: chsh -s /usr/bin/zsh (uses zshrc).
+
+CLEAN ls ON WINDOWS DRIVES / FILE SEARCH WITHOUT es.exe
+/etc/wsl.conf [automount] options="metadata,umask=022": Windows folders show
+as 755 instead of 777, so ls no longer highlights them with a background.
+Files keep the execute bit so Windows .exe programs still run; ls does not
+color them green (ex=00). Everything's es.exe is replaced by plocate:
+  locate name            instant search of indexed names (C: and Linux)
+  locate -i name         case-insensitive
+  sudo updatedb          refresh now (also runs daily via plocate-updatedb.timer)
+  fd name /mnt/c/path    live search of one folder
+C:\Windows, the Recycle Bin and ProgramData\Microsoft are not indexed.

@@ -53,6 +53,19 @@ install -d -o "$user" -g "$user" "$home/.bashrc.d"
 install -o "$user" -g "$user" -m 644 "$here/bashrc.d-terminal.sh" "$home/.bashrc.d/terminal.sh"
 install -d -o "$user" -g "$user" "$home/.cache"
 touch "$home/.hushlogin" && chown "$user": "$home/.hushlogin"
-# Show file names as-is in ls (no quotes around names with spaces).
-echo 'export QUOTING_STYLE=literal' > /etc/profile.d/ls-literal.sh
+# Clean ls: no quotes around names with spaces, and no green on Windows files
+# (they all look executable to Linux).
+cat > /etc/profile.d/ls-literal.sh <<'C'
+export QUOTING_STYLE=literal
+[ -n "$LS_COLORS" ] && export LS_COLORS="${LS_COLORS}:ex=00"
+C
+# Windows drives: normal 755 permissions instead of 777 (no highlighted folders).
+# Files keep the execute bit so Windows programs (explorer.exe, wsl.exe) still run.
+grep -q '^\[automount\]' /etc/wsl.conf || printf '\n[automount]\noptions = "metadata,umask=022"\n' >> /etc/wsl.conf
+
+# locate: instant file-name search across C: (replaces Everything/es.exe).
+dnf -y -q install plocate
+sed -i 's/^PRUNEFS = "9p /PRUNEFS = "/' /etc/updatedb.conf
+grep -q '/mnt/c/Windows' /etc/updatedb.conf || sed -i 's|^PRUNEPATHS = "\(.*\)"|PRUNEPATHS = "\1 /mnt/wsl /mnt/wslg /mnt/c/Windows /mnt/c/$Recycle.Bin /mnt/c/ProgramData/Microsoft"|' /etc/updatedb.conf
+systemctl enable plocate-updatedb.timer >/dev/null 2>&1 || true
 echo "AlmaLinux ready for $user"
