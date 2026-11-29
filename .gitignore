@@ -1,4 +1,4 @@
-# Local snapshots and backups contain machine-specific configuration.
+# Installer backups and local machine snapshots (never commit these).
 /backups/
 /terminal-settings.json
 /ubuntu-bashrc
