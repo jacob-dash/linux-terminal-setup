@@ -68,7 +68,9 @@ if ($Restore) {
     Remove-ItemProperty -Path $cp -Name AutoRun -ErrorAction SilentlyContinue
 } else {
     New-Item -ItemType Directory -Path $hookDir -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'cmd-to-linux.cmd') -Destination $hook -Force
+    $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'cmd-to-linux.cmd'))
+    $text = $text.Replace('__DISTRO__', $Distro).Replace('__DESKTOP__', [Environment]::GetFolderPath('Desktop'))
+    [IO.File]::WriteAllText($hook, ($text -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII)
     Set-ItemProperty -Path $cp -Name AutoRun -Value ('"' + $hook + '"')
 }
 
