@@ -111,8 +111,22 @@ Back to bash: chsh -s /bin/bash   (the bash prompt block is still in ~/.bashrc)
   msfconsole                     Same Tor-isolated sandbox as from CMD
 
 CMD -> LINUX
-Win+R "cmd", "kali" or "linux" opens Ubuntu. A CMD AutoRun hook
+Win+R "cmd", "kali" or "linux" opens the Linux terminal (AlmaLinux). A CMD AutoRun hook
 (cmd-to-linux.cmd, copied to %USERPROFILE%\.local\bin) only switches a bare
 interactive cmd; cmd /c, cmd /k and batch files run real CMD unchanged.
 Real Command Prompt when needed: cmd /d   (or set CMD_NO_LINUX=1)
 Set-LinuxOnly.ps1 -Restore removes the hook and the kali/linux names.
+
+ALMALINUX (DAILY SHELL)
+CentOS Linux is end-of-life, so the everyday terminal is AlmaLinux 10: a free
+RHEL rebuild (dnf/yum, like CentOS), supported until 2035. Ubuntu stays
+installed in the background for the Tor-isolated Metasploit setup; msfconsole
+works from AlmaLinux and calls into Ubuntu.
+  wsl --install AlmaLinux-10 --name AlmaLinux --no-launch
+  wsl -d AlmaLinux -u root -- bash /mnt/c/Users/<you>/Linux-Terminal-Setup/Setup-AlmaLinux.sh <user>
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-LinuxOnly.ps1      (default -Distro AlmaLinux)
+  wsl --set-default AlmaLinux
+Starts on the Windows Desktop. The prompt shows Windows paths (C:\Users\...),
+cd accepts them (cd 'C:\Program Files' or cd C:/Users), wp prints a path in
+Windows form, desk jumps to the Desktop. Updates: sudo dnf upgrade
+Use Ubuntu instead: Set-LinuxOnly.ps1 -Distro Ubuntu

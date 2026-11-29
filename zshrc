@@ -51,16 +51,21 @@ RPROMPT=$'%(?.. %? %F{red}%B⨯%b%F{reset})%(1j. %j %F{yellow}%B⚙%b%F{reset}.)
 # Blank line between commands (not before the very first prompt)
 precmd() { if [[ -z $_first_prompt ]]; then _first_prompt=1; else print ""; fi }
 
-# ---- Plugins (from apt) ----------------------------------------------------
+# ---- Plugins (from apt/dnf) ----------------------------------------------
 [[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && {
   source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#7a7a7a'
 }
-[[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-[[ -f /usr/share/doc/fzf/examples/completion.zsh ]] && source /usr/share/doc/fzf/examples/completion.zsh
+# fzf: Debian/Ubuntu and Fedora/RHEL keep the shell files in different places.
+for f in /usr/share/doc/fzf/examples /usr/share/fzf/shell; do
+  [[ -f $f/key-bindings.zsh ]] && { source $f/key-bindings.zsh; [[ -f $f/completion.zsh ]] && source $f/completion.zsh; break; }
+done
 [[ -f /etc/zsh_command_not_found ]] && source /etc/zsh_command_not_found
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
-export FZF_DEFAULT_COMMAND='fdfind --type f --hidden --exclude .git'
+# Debian names these batcat/fdfind; RHEL uses bat/fd.
+command -v batcat >/dev/null && _bat=batcat || _bat=bat
+command -v fdfind >/dev/null && _fd=fdfind || _fd=fd
+export FZF_DEFAULT_COMMAND="$_fd --type f --hidden --exclude .git"
 export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border --color=bg+:#2a2a2a,pointer:#2f7cf6,hl:#2f7cf6'
 
@@ -73,8 +78,8 @@ if command -v eza >/dev/null; then
 else
   alias ls='ls --color=auto'; alias ll='ls -lh'; alias la='ls -lah'
 fi
-command -v batcat >/dev/null && { alias bat='batcat'; alias cat='batcat --paging=never --style=plain'; export MANPAGER="sh -c 'col -bx | batcat -l man -p'"; }
-command -v fdfind >/dev/null && alias fd='fdfind'
+command -v $_bat >/dev/null && { alias bat=$_bat; alias cat="$_bat --paging=never --style=plain"; export MANPAGER="sh -c 'col -bx | $_bat -l man -p'"; }
+command -v $_fd >/dev/null && alias fd=$_fd
 alias grep='grep --color=auto'
 alias diff='diff --color=auto'
 alias ip='ip --color=auto'
@@ -102,3 +107,6 @@ msfconsole() { /mnt/c/Windows/System32/wsl.exe -d Ubuntu -u root -- /usr/local/s
 
 export EDITOR=nano
 export LESS='-R'
+
+# ---- Syntax highlighting (must be loaded last) -----------------------------
+[[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

@@ -1,0 +1,55 @@
+#!/usr/bin/bash
+# Provision AlmaLinux 10 (WSL) to match the Kali-style Ubuntu setup.
+# Install:  wsl --install AlmaLinux-10 --name AlmaLinux --no-launch
+# Then:     wsl -d AlmaLinux -u root -- bash /mnt/c/Users/<you>/Linux-Terminal-Setup/Setup-AlmaLinux.sh <user>
+set -euo pipefail
+user=${1:-jvand}
+here=$(dirname "$(readlink -f "$0")")
+
+dnf -y -q install dnf-plugins-core epel-release
+dnf config-manager --set-enabled crb
+dnf -y -q upgrade --refresh
+dnf -y -q install --setopt=strict=False sudo passwd util-linux-user shadow-utils procps-ng iproute \
+  iputils hostname findutils which less man-db man-pages nano git curl wget tar gzip unzip tmux \
+  zsh zsh-autosuggestions zsh-syntax-highlighting fzf bat ripgrep fd-find btop tldr \
+  eza zoxide fastfetch bash-completion
+
+# eza and zoxide are not packaged for EL10: install the official static release builds.
+gh_asset() {  # repo, filename suffix -> download URL of the latest release asset
+  curl -fsSL "https://api.github.com/repos/$1/releases/latest" | grep -oE "https://[^\"]*$2" | head -1
+}
+gh_install() {  # repo, asset suffix, binary name
+  command -v "$3" >/dev/null && return 0
+  local t; t=$(mktemp -d)
+  curl -fsSL "$(gh_asset "$1" "$2")" | tar -xz -C "$t"
+  install -m 755 "$(find "$t" -name "$3" -type f | head -1)" "/usr/local/bin/$3"
+  rm -rf "$t"
+}
+gh_install eza-community/eza 'eza_x86_64-unknown-linux-musl.tar.gz' eza
+gh_install ajeetdsouza/zoxide 'x86_64-unknown-linux-musl.tar.gz' zoxide
+# zsh plugins are not packaged for EL10 either: clone upstream into the Debian paths.
+for p in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -d /usr/share/$p ]] || git clone -q --depth 1 "https://github.com/zsh-users/$p" "/usr/share/$p"
+done
+
+# Same user as the image's own first-run script would create (uid 1000, wheel, no-password sudo).
+if ! getent passwd 1000 >/dev/null; then
+  useradd -m -G wheel --uid 1000 -s /usr/bin/zsh "$user"
+  printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$user" > /etc/sudoers.d/wsluser
+  chmod 440 /etc/sudoers.d/wsluser
+fi
+usermod -s /usr/bin/zsh "$user"
+
+cat > /etc/wsl.conf <<CONF
+[boot]
+systemd=true
+
+[user]
+default=$user
+CONF
+
+home=$(getent passwd "$user" | cut -d: -f6)
+install -o "$user" -g "$user" -m 644 "$here/zshrc" "$home/.zshrc"
+install -d -o "$user" -g "$user" "$home/.cache"
+touch "$home/.hushlogin" && chown "$user": "$home/.hushlogin"
+echo "AlmaLinux ready for $user"

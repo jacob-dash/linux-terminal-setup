@@ -1,4 +1,4 @@
-param([string]$Distro = 'Ubuntu', [switch]$Restore)
+param([string]$Distro = 'AlmaLinux', [switch]$Restore)
 # Makes Windows Terminal Linux-only: the WSL distro becomes the default and the
 # only visible profile, and Terminal becomes the default console for anything
 # that launches cmd/PowerShell. Other profiles are hidden, not deleted.
@@ -12,7 +12,17 @@ Copy-Item -LiteralPath $settings -Destination (Join-Path $backup 'settings.json'
 
 $config = Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json
 $linux = $config.profiles.list | Where-Object { $_.name -eq $Distro } | Select-Object -First 1
-if (!$linux) { throw "No Windows Terminal profile named $Distro." }
+$wslProfile = $config.profiles.list | Where-Object { $_.name -eq $Distro -and $_.source -match 'WSL' } | Select-Object -First 1
+if ($wslProfile) {
+    # Prefer Terminal's own WSL profile; drop any hand-made duplicate.
+    $config.profiles.list = @($config.profiles.list | Where-Object { $_.name -ne $Distro -or $_.guid -eq $wslProfile.guid })
+    $linux = $wslProfile
+}
+if (!$linux) {
+    # Terminal adds WSL profiles lazily; create one if it has not appeared yet.
+    $linux = [pscustomobject]@{ guid = ('{' + [guid]::NewGuid().ToString() + '}'); name = $Distro; hidden = $false }
+    $config.profiles.list = @($config.profiles.list) + @($linux)
+}
 
 foreach ($p in $config.profiles.list) {
     $hide = (-not $Restore) -and ($p.guid -ne $linux.guid)
