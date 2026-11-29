@@ -53,4 +53,6 @@ install -d -o "$user" -g "$user" "$home/.bashrc.d"
 install -o "$user" -g "$user" -m 644 "$here/bashrc.d-terminal.sh" "$home/.bashrc.d/terminal.sh"
 install -d -o "$user" -g "$user" "$home/.cache"
 touch "$home/.hushlogin" && chown "$user": "$home/.hushlogin"
+# Show file names as-is in ls (no quotes around names with spaces).
+echo 'export QUOTING_STYLE=literal' > /etc/profile.d/ls-literal.sh
 echo "AlmaLinux ready for $user"

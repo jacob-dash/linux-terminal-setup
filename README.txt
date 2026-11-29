@@ -134,6 +134,7 @@ Use Ubuntu instead: Set-LinuxOnly.ps1 -Distro Ubuntu
 ALMALINUX SHELL = STOCK BASH
 AlmaLinux uses plain bash like CentOS: prompt [user@host dir]$, normal
 "bash: x: command not found" messages (PackageKit-command-not-found removed).
+ls shows names without quotes (QUOTING_STYLE=literal in /etc/profile.d).
 Extras live in ~/.bashrc.d/terminal.sh (bashrc.d-terminal.sh here): fzf
 Ctrl+R/Ctrl+T, z, Windows-path cd, wp, desk, open, clip, msfconsole.
 zsh is still installed if you want it back: chsh -s /usr/bin/zsh (uses zshrc).
