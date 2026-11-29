@@ -27,18 +27,18 @@ gh_install() {  # repo, asset suffix, binary name
 }
 gh_install eza-community/eza 'eza_x86_64-unknown-linux-musl.tar.gz' eza
 gh_install ajeetdsouza/zoxide 'x86_64-unknown-linux-musl.tar.gz' zoxide
-# zsh plugins are not packaged for EL10 either: clone upstream into the Debian paths.
+# zsh plugins (only used if you switch to zsh) are not packaged for EL10 either: clone upstream into the Debian paths.
 for p in zsh-autosuggestions zsh-syntax-highlighting; do
   [[ -d /usr/share/$p ]] || git clone -q --depth 1 "https://github.com/zsh-users/$p" "/usr/share/$p"
 done
 
 # Same user as the image's own first-run script would create (uid 1000, wheel, no-password sudo).
 if ! getent passwd 1000 >/dev/null; then
-  useradd -m -G wheel --uid 1000 -s /usr/bin/zsh "$user"
+  useradd -m -G wheel --uid 1000 -s /bin/bash "$user"
   printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$user" > /etc/sudoers.d/wsluser
   chmod 440 /etc/sudoers.d/wsluser
 fi
-usermod -s /usr/bin/zsh "$user"
+usermod -s /bin/bash "$user"   # stock CentOS-style bash
 
 cat > /etc/wsl.conf <<CONF
 [boot]
@@ -49,7 +49,8 @@ default=$user
 CONF
 
 home=$(getent passwd "$user" | cut -d: -f6)
-install -o "$user" -g "$user" -m 644 "$here/zshrc" "$home/.zshrc"
+install -d -o "$user" -g "$user" "$home/.bashrc.d"
+install -o "$user" -g "$user" -m 644 "$here/bashrc.d-terminal.sh" "$home/.bashrc.d/terminal.sh"
 install -d -o "$user" -g "$user" "$home/.cache"
 touch "$home/.hushlogin" && chown "$user": "$home/.hushlogin"
 echo "AlmaLinux ready for $user"

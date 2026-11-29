@@ -130,3 +130,10 @@ Starts on the Windows Desktop. The prompt shows Windows paths (C:\Users\...),
 cd accepts them (cd 'C:\Program Files' or cd C:/Users), wp prints a path in
 Windows form, desk jumps to the Desktop. Updates: sudo dnf upgrade
 Use Ubuntu instead: Set-LinuxOnly.ps1 -Distro Ubuntu
+
+ALMALINUX SHELL = STOCK BASH
+AlmaLinux uses plain bash like CentOS: prompt [user@host dir]$, normal
+"bash: x: command not found" messages (PackageKit-command-not-found removed).
+Extras live in ~/.bashrc.d/terminal.sh (bashrc.d-terminal.sh here): fzf
+Ctrl+R/Ctrl+T, z, Windows-path cd, wp, desk, open, clip, msfconsole.
+zsh is still installed if you want it back: chsh -s /usr/bin/zsh (uses zshrc).
