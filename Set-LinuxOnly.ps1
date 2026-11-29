@@ -1,0 +1,39 @@
+param([string]$Distro = 'Ubuntu', [switch]$Restore)
+# Makes Windows Terminal Linux-only: the WSL distro becomes the default and the
+# only visible profile, and Terminal becomes the default console for anything
+# that launches cmd/PowerShell. Other profiles are hidden, not deleted.
+# -Restore unhides everything and puts Command Prompt back as the default.
+$ErrorActionPreference = 'Stop'
+$utf8 = [Text.UTF8Encoding]::new($false)
+$settings = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
+$backup = Join-Path $PSScriptRoot ('backups\linuxonly-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Path $backup -Force | Out-Null
+Copy-Item -LiteralPath $settings -Destination (Join-Path $backup 'settings.json')
+
+$config = Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json
+$linux = $config.profiles.list | Where-Object { $_.name -eq $Distro } | Select-Object -First 1
+if (!$linux) { throw "No Windows Terminal profile named $Distro." }
+
+foreach ($p in $config.profiles.list) {
+    $hide = (-not $Restore) -and ($p.guid -ne $linux.guid)
+    $p | Add-Member -NotePropertyName hidden -NotePropertyValue $hide -Force
+}
+if ($Restore) {
+    $config.defaultProfile = '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'
+} else {
+    $config.defaultProfile = $linux.guid
+    # Open in the Linux home directory, not a Windows folder.
+    $linux | Add-Member -NotePropertyName commandline -NotePropertyValue ("wsl.exe -d $Distro --cd ~") -Force
+    $linux.PSObject.Properties.Remove('startingDirectory')
+    # Stop Terminal from re-adding profiles for newly installed shells.
+    $config | Add-Member -NotePropertyName disabledProfileSources -NotePropertyValue @('Windows.Terminal.Azure', 'Windows.Terminal.VisualStudio') -Force
+}
+[IO.File]::WriteAllText($settings, ($config | ConvertTo-Json -Depth 40), $utf8)
+
+# Windows Terminal as the default terminal application (instead of the old console window).
+$key = 'HKCU:\Console\%%Startup'
+New-Item -Path $key -Force | Out-Null
+Set-ItemProperty -Path $key -Name DelegationConsole  -Value '{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}'
+Set-ItemProperty -Path $key -Name DelegationTerminal -Value '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}'
+
+Write-Output "Done. Open a new Terminal window. Backup: $backup"

@@ -69,4 +69,43 @@ The theme installer does not install Metasploit. It remains an optional tool.
 
 TOR ROUTING UPDATE
 See METASPLOIT-TOR.txt for installation, scope, compatibility, and verification.
-The launcher now uses an isolated account with Tor-only outbound routing.
+The launcher uses an isolated account with TCP/DNS through Tor.
+Run msfconsole --self-test to check Tor/DNS and blocked protocol enforcement.
+Local PostgreSQL at 127.0.0.1:5432 bypasses Tor.
+Public IPv4 UDP and echo-only ping now use RiseupVPN OVER TOR, verified from
+the actual sandbox. No paid account, manual gateway list, or direct fallback
+is configured. Certificates and gateway selection are maintained automatically.
+Use msfconsole --check-private to verify UDP/ping, --check-riseup for the
+bound transport probes, and --disable-riseup to return to Tor-only networking.
+The failed Lokinet/Session Router free-exit option remains disabled.
+Extended coverage is installed: normal-mode IPv6 TCP through Tor, IPv4 raw
+SYN/ICMP in msfconsole --raw, and a Tor-only onion callback on port 4444.
+Use --check-ipv6, --check-raw, and --callback-address for those paths. Raw
+routing and gateway retries are automatic after selecting --raw. Callbacks
+require a Tor-capable remote client; generic direct callbacks stay blocked.
+IPv6 UDP/ICMPv6, raw IPv6, and physical LAN discovery remain blocked.
+See METASPLOIT-TOR.txt for installation, exact tests, and remaining limits.
+
+LINUX-ONLY MODE (zsh, Kali-style)
+Windows Terminal now opens Ubuntu by default and hides PowerShell, CMD, Azure
+and the VS developer profiles (hidden, not deleted). Terminal is also the
+default console, so anything that opens cmd/PowerShell uses this same window.
+  Apply:   powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-LinuxOnly.ps1
+  Undo:    powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-LinuxOnly.ps1 -Restore
+Shell: zsh with the Kali two-line prompt (zshrc -> ~/.zshrc), installed via:
+  sudo apt install zsh zsh-autosuggestions zsh-syntax-highlighting fzf bat eza \
+       zoxide ripgrep fd-find btop tldr neofetch command-not-found
+  chsh -s /usr/bin/zsh
+Back to bash: chsh -s /bin/bash   (the bash prompt block is still in ~/.bashrc)
+
+  Grey suggestion while typing   Right arrow accepts it
+  Up/Down                        History matching what you have typed
+  Ctrl+R / Ctrl+T                Fuzzy-search history / files (fzf)
+  Tab                            Arrow-key completion menu
+  z <part-of-folder>             Jump to a folder you have visited (zoxide)
+  ls, ll, la, tree               eza listings with git status
+  cat / bat                      Syntax-highlighted file view
+  rg / fd                        Fast text search / file search
+  top (btop), tldr <cmd>, neofetch
+  open .  clip  win  cmd <x>     Explorer, clipboard, Windows home, run CMD
+  msfconsole                     Same Tor-isolated sandbox as from CMD
