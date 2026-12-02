@@ -1,5 +1,6 @@
-# ~/.bashrc.d/terminal.sh - small extras on top of the stock AlmaLinux bash.
-# The prompt is the distro default from /etc/bashrc:  [user@host dir]$
+# /etc/profile.d/zz-terminal.sh - small extras on top of the stock AlmaLinux bash,
+# for every user. The prompt is the distro default from /etc/bashrc:  [user@host dir]$
+[ -n "$BASH_VERSION" ] && [[ $- == *i* ]] || return 0
 
 HISTSIZE=50000
 HISTFILESIZE=50000

@@ -49,10 +49,13 @@ default=$user
 CONF
 
 home=$(getent passwd "$user" | cut -d: -f6)
-install -d -o "$user" -g "$user" "$home/.bashrc.d"
-install -o "$user" -g "$user" -m 644 "$here/bashrc.d-terminal.sh" "$home/.bashrc.d/terminal.sh"
+# Shell extras system-wide, so every account (root, $user, new users) gets them.
+# /etc/bashrc sources profile.d for non-login shells too.
+install -m 644 "$here/bashrc.d-terminal.sh" /etc/profile.d/zz-terminal.sh
+rm -f "$home/.bashrc.d/terminal.sh"
 install -d -o "$user" -g "$user" "$home/.cache"
-touch "$home/.hushlogin" && chown "$user": "$home/.hushlogin"
+for h in "$home" /root /etc/skel; do touch "$h/.hushlogin"; done
+chown "$user": "$home/.hushlogin"
 # Clean ls: no quotes around names with spaces, and no green on Windows files
 # (they all look executable to Linux).
 cat > /etc/profile.d/ls-literal.sh <<'C'
