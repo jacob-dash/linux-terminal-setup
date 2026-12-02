@@ -31,7 +31,7 @@ ready-to-use **WSL** shell (AlmaLinux or Ubuntu), smooth Windows integration, an
 Clone the repo and run everything below **from the repository folder**:
 
 ```powershell
-git clone https://github.com/ru-dash/linux-terminal-setup.git
+git clone https://github.com/jacob-dash/linux-terminal-setup.git
 cd linux-terminal-setup
 ```
 
