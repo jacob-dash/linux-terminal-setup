@@ -30,6 +30,9 @@ foreach ($p in $config.profiles.list) {
 }
 if ($Restore) {
     $config.defaultProfile = '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'
+    foreach ($p in $config.profiles.list | Where-Object { $_.guid -eq '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}' }) {
+        foreach ($k in 'icon','tabTitle','suppressApplicationTitle') { $p.PSObject.Properties.Remove($k) }
+    }
 } else {
     $config.defaultProfile = $linux.guid
     # Start on the current user's Windows Desktop (follows OneDrive redirection).
@@ -41,6 +44,20 @@ if ($Restore) {
     # Keep the shared charcoal theme: remove any per-profile color overrides.
     foreach ($k in 'colorScheme','background','foreground','opacity','useAcrylic','cursorShape') { $linux.PSObject.Properties.Remove($k) }
     $linux.PSObject.Properties.Remove('startingDirectory')
+    # The cmd AutoRun hook runs Linux inside a cmd.exe tab, which Terminal matches
+    # to the (hidden) Command Prompt profile: give it the distro's icon and title.
+    $lxss = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' |
+        ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object DistributionName -eq $Distro | Select-Object -First 1
+    $ico = if ($lxss) { Join-Path ($lxss.BasePath -replace '^\\\\\?\\', '') 'shortcut.ico' }
+    $cmdProfile = $config.profiles.list | Where-Object { $_.guid -eq '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}' }
+    if ($cmdProfile) {
+        if ($ico -and (Test-Path $ico)) {
+            $linux | Add-Member -NotePropertyName icon -NotePropertyValue $ico -Force
+            $cmdProfile | Add-Member -NotePropertyName icon -NotePropertyValue $ico -Force
+        }
+        $cmdProfile | Add-Member -NotePropertyName tabTitle -NotePropertyValue $Distro -Force
+        $cmdProfile | Add-Member -NotePropertyName suppressApplicationTitle -NotePropertyValue $true -Force
+    }
     # Stop Terminal from re-adding profiles for newly installed shells.
     $config | Add-Member -NotePropertyName disabledProfileSources -NotePropertyValue @('Windows.Terminal.Azure', 'Windows.Terminal.VisualStudio') -Force
 }
